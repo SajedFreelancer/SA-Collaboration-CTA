@@ -283,7 +283,7 @@
                 <h2 id="modal-title">Start Collaboration</h2>
                 <p id="modal-desc">Choose your preferred platform to initiate your brand identity project:</p>
                 <div class="platform-grid" id="modal-links">
-                    <a href="https://discord.com" class="platform-box" onclick="event.preventDefault(); warpAndOpen('https://discord.com')">
+                    <a href="https://discord.com" class="platform-box" data-track="Discord" onclick="event.preventDefault(); warpAndOpen(this.href)">Discord</a>
                         <span class="platform-tag">First Platform</span>
                         <div class="platform-title-row">
                             <svg class="platform-neon-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -917,6 +917,25 @@
                     }
                 };
             })();
+          const TRACK_URL = 'https://script.google.com/macros/s/AKfycbwrKctyl9JwaD-oP50Ex2q-_2S3nfYOWm8ABvpq4q2h4HNHbGU81fMv2YH9t5Tt5HuX/exec';
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('a.platform-box');
+  if (!el) return;
+
+  const body = JSON.stringify({
+    link: el.dataset.track || el.href,
+    time: new Date().toISOString(),
+    referrer: document.referrer,
+    ua: navigator.userAgent
+  });
+
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(TRACK_URL, body);
+  } else {
+    fetch(TRACK_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body }).catch(() => {});
+  }
+});
         </script>
     </body>
 </html>
